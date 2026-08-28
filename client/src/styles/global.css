@@ -1,0 +1,120 @@
+@import './theme.css';
+
+/* Universal Reset */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-family: var(--font-body);
+  color: var(--color-text-primary);
+  background-color: var(--color-bg);
+  background-image: radial-gradient(#000000 0.75px, transparent 0.75px);
+  background-size: 16px 16px;
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  line-height: 1.5;
+  font-size: 15px;
+  overflow-x: hidden;
+}
+
+/* Retro System Selection */
+::selection {
+  background-color: #000000;
+  color: #FFFFFF;
+}
+
+/* Custom Retro Scrollbar */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-bg);
+  border-left: 1px solid var(--color-border);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #C4C4BC;
+  border: 1.5px solid var(--color-border);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #999990;
+}
+
+/* Typography Base */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  color: var(--color-text-primary);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+p {
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button, input, textarea, select {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+/* Layout Utilities */
+.app-container {
+  max-width: var(--max-width-container);
+  margin: 0 auto;
+  padding: 0 var(--spacing-lg);
+}
+
+@media (max-width: 640px) {
+  .app-container {
+    padding: 0 var(--spacing-md);
+  }
+}
+
+.stipple-pattern-bg {
+  background-color: #E7E7E0;
+  background-image: radial-gradient(#000000 1px, transparent 1px);
+  background-size: 8px 8px;
+}
+
+.subtle-grid-bg {
+  background-size: 24px 24px;
+  background-image: 
+    linear-gradient(to right, rgba(0, 0, 0, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
+}
+
+/* Retro Mac Titlebar Striping */
+.titlebar-stripes {
+  background: repeating-linear-gradient(
+    0deg,
+    var(--color-titlebar),
+    var(--color-titlebar) 2px,
+    var(--color-titlebar-stripe) 2px,
+    var(--color-titlebar-stripe) 4px
+  );
+}
+
+/* Focus styles for accessibility */
+:focus-visible {
+  outline: 2px solid #000000;
+  outline-offset: 2px;
+}

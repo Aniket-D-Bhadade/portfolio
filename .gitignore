@@ -1,0 +1,17 @@
+# Frontend
+client/node_modules/
+client/dist/
+
+# Python
+server/__pycache__/
+server/.venv/
+server/venv/
+*.pyc
+
+# Environment variables
+.env
+*.env
+
+# IDE
+.vscode/
+.idea/

@@ -1,0 +1,4 @@
+/* Retro Mac Component Overrides */
+.retro-window-card:hover {
+  box-shadow: 6px 6px 0px #000000 !important;
+}
