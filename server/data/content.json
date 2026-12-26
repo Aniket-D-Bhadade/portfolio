@@ -1,0 +1,150 @@
+{
+  "profile": {
+    "name": "Aniket",
+    "role": "AI / ML Developer",
+    "headline": "I build intelligent systems and turn ideas into working products.",
+    "tagline": "I experiment with machine learning and build the software around it.",
+    "heroImage": "",
+    "github": "",
+    "linkedin": "",
+    "email": "",
+    "resume": ""
+  },
+  "about": {
+    "intro": "Curious about how things work, and careful about making them work well.",
+    "bio": "[Add your short bio: who you are and what drew you to building.]",
+    "cares": "[What you care about building.]",
+    "learning": "[What you are learning right now.]",
+    "approach": "[Your working philosophy in one or two sentences.]"
+  },
+  "profile_facts": [
+    {
+      "label": "Role",
+      "value": "AI / ML Developer"
+    },
+    {
+      "label": "Education",
+      "value": "[Degree, college, years]"
+    },
+    {
+      "label": "Experience",
+      "value": "[Role, company, dates]"
+    },
+    {
+      "label": "Achievements",
+      "value": "[Awards, hackathons, certificates]"
+    }
+  ],
+  "skills": [
+    {
+      "group": "Programming",
+      "items": [
+        "Python"
+      ],
+      "evidence": "[Which project proves this?]"
+    },
+    {
+      "group": "ML / Deep Learning",
+      "items": [
+        "PyTorch",
+        "Deep learning"
+      ],
+      "evidence": "[Models you trained and on what data]"
+    },
+    {
+      "group": "Backend",
+      "items": [
+        "FastAPI"
+      ],
+      "evidence": "[APIs you shipped]"
+    },
+    {
+      "group": "Tooling and workflow",
+      "items": [
+        "[Git, Docker, ...]"
+      ],
+      "evidence": "[How you work]"
+    }
+  ],
+  "projects": [
+    {
+      "slug": "deepscan",
+      "title": "DeepScan",
+      "summary": "AI-powered deepfake detection.",
+      "problem": "[What real issue does DeepScan address?]",
+      "role": "[What did you personally build?]",
+      "approach": "[Architecture, model and key decisions]",
+      "stack": [
+        "[Add the stack]"
+      ],
+      "evidence": "[Real, verifiable metrics, screenshots or tests only]",
+      "challenges": "[Challenges and trade-offs]",
+      "status": "Details pending",
+      "repo": "",
+      "demo": ""
+    },
+    {
+      "slug": "ecowatch",
+      "title": "EcoWatch",
+      "summary": "[One sentence about EcoWatch.]",
+      "problem": "[What real issue does EcoWatch address?]",
+      "role": "[What did you personally build?]",
+      "approach": "[Architecture, model and key decisions]",
+      "stack": [
+        "[Add the stack]"
+      ],
+      "evidence": "[Real, verifiable metrics, screenshots or tests only]",
+      "challenges": "[Challenges and trade-offs]",
+      "status": "Details pending",
+      "repo": "",
+      "demo": ""
+    },
+    {
+      "slug": "vsr",
+      "title": "VSR",
+      "summary": "[One sentence about VSR.]",
+      "problem": "[What real issue does VSR address?]",
+      "role": "[What did you personally build?]",
+      "approach": "[Architecture, model and key decisions]",
+      "stack": [
+        "[Add the stack]"
+      ],
+      "evidence": "[Real, verifiable metrics, screenshots or tests only]",
+      "challenges": "[Challenges and trade-offs]",
+      "status": "Details pending",
+      "repo": "",
+      "demo": ""
+    }
+  ],
+  "journey": [
+    {
+      "when": "[Year]",
+      "title": "Education",
+      "detail": "[Where the training started.]"
+    },
+    {
+      "when": "[Year]",
+      "title": "First experiments",
+      "detail": "[The first thing you built that taught you something.]"
+    },
+    {
+      "when": "[Year]",
+      "title": "Hackathons",
+      "detail": "[Events, what you built, how you placed.]"
+    },
+    {
+      "when": "[Year]",
+      "title": "Internship",
+      "detail": "[Company, role, what shipped.]"
+    },
+    {
+      "when": "Now",
+      "title": "What comes next",
+      "detail": "[What you are working toward.]"
+    }
+  ],
+  "contact": {
+    "closing": "Let's work together.",
+    "note": "If you are hiring, collaborating or working on a hard problem, send me a message."
+  }
+}

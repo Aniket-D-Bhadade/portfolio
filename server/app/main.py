@@ -1,76 +1,82 @@
-from contextlib import asynccontextmanager
-from fastapi import FastAPI, Request, status
+"""Portfolio API: serves the site content and receives contact messages."""
+import json
+import os
+import time
+from collections import defaultdict, deque
+from datetime import datetime, timezone
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse
+from pydantic import BaseModel, EmailStr, Field
 
-from app.core.config import settings
-from app.core.logging import logger
-from app.core.security import SecurityHeadersMiddleware
-from app.api.v1.routes_contact import router as contact_router
-from app.api.v1.routes_projects import router as projects_router
-from app.api.v1.routes_blog import router as blog_router
+ROOT = Path(__file__).resolve().parent.parent
+CONTENT_FILE = ROOT / "data" / "content.json"
+MESSAGES_FILE = Path(os.getenv("MESSAGES_FILE", ROOT / "data" / "messages.jsonl"))
+CLIENT_DIST = ROOT.parent / "client" / "dist"
+ORIGINS = os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",")
+LIMIT, WINDOW = 5, 600  # messages per IP per 10 minutes
 
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    logger.info(f"Starting {settings.PROJECT_NAME} v{settings.VERSION} [{settings.ENVIRONMENT}]")
-    logger.info(f"Allowed CORS origins: {settings.ALLOWED_ORIGINS}")
-    logger.info(f"Dev Email Logging Only: {settings.DEV_MODE_LOG_EMAIL_ONLY}")
-    yield
-    logger.info(f"Shutting down {settings.PROJECT_NAME}...")
+app = FastAPI(title="Aniket portfolio API")
+app.add_middleware(CORSMiddleware, allow_origins=ORIGINS, allow_methods=["GET", "POST"], allow_headers=["*"])
+_hits: dict[str, deque] = defaultdict(deque)
 
 
-app = FastAPI(
-    title=settings.PROJECT_NAME,
-    version=settings.VERSION,
-    description="Retro Mac OSX-Themed Portfolio API with Secure Contact Form & Project/Blog Service",
-    docs_url="/docs" if settings.DEBUG else None,
-    redoc_url="/redoc" if settings.DEBUG else None,
-    lifespan=lifespan
-)
-
-# 1. Custom Security Headers Middleware
-app.add_middleware(SecurityHeadersMiddleware)
-
-# 2. CORS Middleware
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=settings.ALLOWED_ORIGINS if isinstance(settings.ALLOWED_ORIGINS, list) else ["*"],
-    allow_credentials=True,
-    allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["*"],
-)
-
-# 3. Global Exception Handler (Safe error reporting without leaking stack traces)
-@app.exception_handler(Exception)
-async def global_exception_handler(request: Request, exc: Exception):
-    logger.error(f"Unhandled exception at {request.method} {request.url.path}: {str(exc)}", exc_info=True)
-    return JSONResponse(
-        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-        content={"detail": "An internal server error occurred. Please try again later."}
-    )
-
-# 4. Root & Health Check Endpoints
-@app.get("/", tags=["System"])
-def root():
-    return {
-        "system": "Macintosh System 7.5 Portfolio Engine",
-        "status": "online",
-        "version": settings.VERSION,
-        "docs": "/docs" if settings.DEBUG else "disabled"
-    }
+class Message(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+    email: EmailStr
+    message: str = Field(min_length=10, max_length=4000)
+    website: str = ""  # honeypot: humans never see or fill this
 
 
-@app.get("/health", tags=["System"])
-def health_check():
-    return {
-        "status": "healthy",
-        "service": settings.PROJECT_NAME,
-        "version": settings.VERSION
-    }
+def load_content() -> dict:
+    # Read on every request so edits to content.json show up on refresh.
+    return json.loads(CONTENT_FILE.read_text(encoding="utf-8"))
 
 
-# 5. Mount API v1 Routers
-app.include_router(contact_router, prefix=settings.API_V1_STR)
-app.include_router(projects_router, prefix=settings.API_V1_STR)
-app.include_router(blog_router, prefix=settings.API_V1_STR)
+@app.get("/api/health")
+def health():
+    return {"ok": True}
+
+
+@app.get("/api/content")
+def content():
+    return load_content()
+
+
+@app.get("/api/projects/{slug}")
+def project(slug: str):
+    for item in load_content()["projects"]:
+        if item["slug"] == slug:
+            return item
+    raise HTTPException(404, "Project not found")
+
+
+@app.post("/api/contact", status_code=201)
+def contact(msg: Message, request: Request):
+    if msg.website:
+        return {"ok": True}
+    ip = request.client.host if request.client else "unknown"
+    now, hits = time.monotonic(), _hits[ip]
+    while hits and now - hits[0] > WINDOW:
+        hits.popleft()
+    if len(hits) >= LIMIT:
+        raise HTTPException(429, "Too many messages. Try again in a few minutes.")
+    hits.append(now)
+    record = {"at": datetime.now(timezone.utc).isoformat(), **msg.model_dump(exclude={"website"})}
+    with MESSAGES_FILE.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(record) + "\n")
+    return {"ok": True}
+
+
+# Production: after `pnpm build`, this server also serves the React app.
+if CLIENT_DIST.is_dir():
+    @app.get("/{path:path}", include_in_schema=False)
+    def spa(path: str):
+        if path.startswith("api/"):
+            raise HTTPException(404)
+        target = (CLIENT_DIST / path).resolve()
+        if target.is_file() and target.is_relative_to(CLIENT_DIST.resolve()):
+            return FileResponse(target)
+        return FileResponse(CLIENT_DIST / "index.html")
