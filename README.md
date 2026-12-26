@@ -33,3 +33,6 @@ appear in reading order (left to right). Jumping between chapters or opening a p
 Arrow keys turn pages too. "Reduce motion" (also automatic with the system setting) turns motion off.
 
 All artwork is drawn in code and is original.
+
+
+done ....
